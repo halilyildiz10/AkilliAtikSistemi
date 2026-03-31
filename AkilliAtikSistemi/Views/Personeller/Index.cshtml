@@ -1,0 +1,106 @@
+﻿@model List<Personeller>
+@{
+    ViewData["Title"] = "Personel Yönetimi";
+}
+
+<div class="row g-4">
+    <!-- Ekleme Formu -->
+    <div class="col-lg-4">
+        <div class="card-section">
+            <div class="card-section-header">
+                <h5><i class="bi bi-person-plus-fill text-info"></i> Yeni Personel Ekle</h5>
+            </div>
+            <div class="card-section-body with-padding">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label">Ad *</label>
+                        <input type="text" name="Ad" class="form-control" placeholder="Örn: Ahmet" maxlength="50" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Soyad *</label>
+                        <input type="text" name="Soyad" class="form-control" placeholder="Örn: Yılmaz" maxlength="50" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Telefon</label>
+                        <input type="tel" name="Telefon" class="form-control" placeholder="Örn: 05xx xxx xx xx" maxlength="15" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rol</label>
+                        <select name="Rol" class="form-select">
+                            <option value="Şoför">Şoför</option>
+                            <option value="Yönetici">Yönetici</option>
+                            <option value="Teknisyen">Teknisyen</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-lg me-1"></i> Personel Ekle
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste -->
+    <div class="col-lg-8">
+        <div class="card-section">
+            <div class="card-section-header">
+                <h5><i class="bi bi-people-fill text-info"></i> Personel Listesi</h5>
+                <span class="badge bg-info rounded-pill text-white">@Model.Count personel</span>
+            </div>
+            <div class="card-section-body">
+                @if (Model.Any())
+                {
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Ad Soyad</th>
+                                <th>Telefon</th>
+                                <th>Rol</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in Model)
+                            {
+                                var rolIcon = p.Rol == "Şoför" ? "bi-steering-wheel" :
+                                              p.Rol == "Yönetici" ? "bi-shield-check" : "bi-wrench";
+                                <tr>
+                                    <td><strong>@p.PersonelId</strong></td>
+                                    <td>
+                                        <i class="bi bi-person-circle text-info me-1"></i>
+                                        @p.Ad @p.Soyad
+                                    </td>
+                                    <td>@(p.Telefon ?? "—")</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">
+                                            <i class="bi @rolIcon me-1"></i>@(p.Rol ?? "Şoför")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <form asp-action="Delete" method="post" style="display:inline"
+                                              onsubmit="return confirm('Bu personeli silmek istediğinize emin misiniz?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@p.PersonelId" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                <i class="bi bi-trash"></i> Sil
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-people"></i>
+                        <p>Henüz personel eklenmemiş.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

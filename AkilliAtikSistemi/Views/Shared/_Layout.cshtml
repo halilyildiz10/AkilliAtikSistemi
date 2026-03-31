@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Akıllı Atık Yönetimi</title>
+    <meta name="description" content="Akıllı Şehir Atık Toplama ve Yönetim Sistemi Dashboard" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    <!-- Sidebar Overlay (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-icon">
+                <i class="bi bi-recycle"></i>
+            </div>
+            <div>
+                <h5>Akıllı Atık<br/>Yönetimi</h5>
+                <small>Şehir Yönetim Paneli</small>
+            </div>
+        </div>
+        <ul class="sidebar-nav">
+            <li class="nav-label">Ana Menü</li>
+            <li>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
+                   asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-label">Yönetim</li>
+            <li>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Bolgeler" ? "active" : "")"
+                   asp-controller="Bolgeler" asp-action="Index">
+                    <i class="bi bi-geo-alt-fill"></i> Bölgeler
+                </a>
+            </li>
+            <li>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Konteynerler" ? "active" : "")"
+                   asp-controller="Konteynerler" asp-action="Index">
+                    <i class="bi bi-trash3-fill"></i> Konteynerler
+                </a>
+            </li>
+            <li>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Araclar" ? "active" : "")"
+                   asp-controller="Araclar" asp-action="Index">
+                    <i class="bi bi-truck"></i> Araçlar
+                </a>
+            </li>
+            <li>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Personeller" ? "active" : "")"
+                   asp-controller="Personeller" asp-action="Index">
+                    <i class="bi bi-people-fill"></i> Personeller
+                </a>
+            </li>
+            <li class="nav-label">Operasyon</li>
+            <li>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Rotalar" ? "active" : "")"
+                   asp-controller="Rotalar" asp-action="Index">
+                    <i class="bi bi-signpost-split-fill"></i> Rota Planlama
+                </a>
+            </li>
+            <li>
+                <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Sofor" ? "active" : "")"
+                   asp-controller="Sofor" asp-action="Index">
+                    <i class="bi bi-steering-wheel"></i> Şoför Paneli
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="sidebar-toggle" onclick="toggleSidebar()">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="page-title">@(ViewData["Title"] ?? "Dashboard")</h1>
+            </div>
+            <span class="badge-time">
+                <i class="bi bi-clock me-1"></i> @DateTime.Now.ToString("dd MMMM yyyy, dddd", new System.Globalization.CultureInfo("tr-TR"))
+            </span>
+        </div>
+
+        <!-- Content -->
+        <div class="content-area">
+            @RenderBody()
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center py-3" style="color:var(--text-muted); font-size:12px; border-top:1px solid var(--border-color);">
+            &copy; 2026 Akıllı Şehir Atık Yönetim Sistemi — Bitirme Projesi
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Sidebar toggle (mobile)
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        }
+
+        // SweetAlert from TempData
+        @if(TempData["Success"] != null) {
+            <text>
+            Swal.fire({ icon:'success', title:'Başarılı', html:`@Html.Raw(TempData["Success"])`, confirmButtonColor:'#0ea5e9', timer:2500, showConfirmButton:false });
+            </text>
+        }
+        @if(TempData["Error"] != null) {
+            <text>
+            Swal.fire({ icon:'error', title:'Hata', html:`@Html.Raw(TempData["Error"])`, confirmButtonColor:'#ef4444' });
+            </text>
+        }
+    </script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

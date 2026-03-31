@@ -1,0 +1,133 @@
+﻿@model List<Rotalar>
+@{
+    ViewData["Title"] = "Rota Planlama";
+}
+
+<div class="row g-4">
+    <!-- Rota Oluşturma Formu -->
+    <div class="col-lg-4">
+        <div class="card-section">
+            <div class="card-section-header">
+                <h5><i class="bi bi-signpost-split-fill text-primary"></i> Yeni Rota Planla</h5>
+            </div>
+            <div class="card-section-body with-padding">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label">Tarih *</label>
+                        <input type="date" name="Tarih" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Araç *</label>
+                        <select name="AracId" class="form-select" required>
+                            <option value="">-- Araç Seçin --</option>
+                            @foreach (SelectListItem item in ViewBag.Araclar)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Şoför (Personel) *</label>
+                        <select name="PersonelId" class="form-select" required>
+                            <option value="">-- Şoför Seçin --</option>
+                            @foreach (SelectListItem item in ViewBag.Personeller)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-lg me-1"></i> Yeni Rota Planla
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rota Listesi -->
+    <div class="col-lg-8">
+        <div class="card-section">
+            <div class="card-section-header">
+                <h5><i class="bi bi-list-ul text-primary"></i> Mevcut Rotalar</h5>
+                <span class="badge bg-primary rounded-pill">@Model.Count rota</span>
+            </div>
+            <div class="card-section-body">
+                @if (Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-modern">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Tarih</th>
+                                    <th>Araç (Plaka)</th>
+                                    <th>Şoför</th>
+                                    <th>Durum</th>
+                                    <th>Detay Sayısı</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in Model)
+                                {
+                                    var badgeClass = r.Durum == "Tamamlandı" ? "badge-tamamlandi" : "badge-planlandi";
+                                    var durumIcon = r.Durum == "Tamamlandı" ? "bi-check-circle-fill" : "bi-clock";
+                                    <tr>
+                                        <td><strong>@r.RotaId</strong></td>
+                                        <td>
+                                            <i class="bi bi-calendar-event me-1 text-muted"></i>
+                                            @r.Tarih.ToString("dd.MM.yyyy")
+                                        </td>
+                                        <td>
+                                            <i class="bi bi-truck me-1 text-warning"></i>
+                                            @r.Arac.Plaka
+                                        </td>
+                                        <td>
+                                            <i class="bi bi-person me-1 text-info"></i>
+                                            @r.Personel.Ad @r.Personel.Soyad
+                                        </td>
+                                        <td>
+                                            <span class="badge-status @badgeClass">
+                                                <i class="bi @durumIcon me-1"></i>@r.Durum
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark">
+                                                @r.RotaDetays.Count konteyner
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @if (r.Durum == "Planlandı")
+                                            {
+                                                <form asp-action="Delete" method="post" style="display:inline"
+                                                      onsubmit="return confirm('Bu rotayı silmek istediğinize emin misiniz?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@r.RotaId" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">—</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-signpost-split"></i>
+                        <p>Henüz rota oluşturulmamış. Sol formu kullanarak ilk rotanızı planlayın.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

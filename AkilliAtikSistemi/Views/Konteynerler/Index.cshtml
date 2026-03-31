@@ -1,0 +1,122 @@
+﻿@model List<Konteynerler>
+@{
+    ViewData["Title"] = "Konteyner Yönetimi";
+}
+
+<div class="row g-4">
+    <!-- Ekleme Formu -->
+    <div class="col-lg-4">
+        <div class="card-section">
+            <div class="card-section-header">
+                <h5><i class="bi bi-plus-circle-fill text-success"></i> Yeni Konteyner Ekle</h5>
+            </div>
+            <div class="card-section-body with-padding">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label">Bölge *</label>
+                        <select name="BolgeId" class="form-select" required>
+                            <option value="">-- Bölge Seçin --</option>
+                            @foreach (SelectListItem item in ViewBag.Bolgeler)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Kapasite (Litre) *</label>
+                        <input type="number" name="Kapasite" class="form-control" placeholder="Örn: 1100" step="0.01" min="1" required />
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Koordinat X</label>
+                            <input type="text" name="KordinatX" class="form-control" placeholder="Örn: 39.9208" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Koordinat Y</label>
+                            <input type="text" name="KordinatY" class="form-control" placeholder="Örn: 32.8541" />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-plus-lg me-1"></i> Konteyner Ekle
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste -->
+    <div class="col-lg-8">
+        <div class="card-section">
+            <div class="card-section-header">
+                <h5><i class="bi bi-trash3-fill text-success"></i> Konteyner Listesi</h5>
+                <span class="badge bg-success rounded-pill">@Model.Count konteyner</span>
+            </div>
+            <div class="card-section-body">
+                @if (Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-modern">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Bölge</th>
+                                    <th>Kapasite</th>
+                                    <th>Doluluk Oranı</th>
+                                    <th>Koordinat</th>
+                                    <th>Son Boşaltma</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var k in Model)
+                                {
+                                    var oran = k.DolulukOrani ?? 0;
+                                    var barClass = oran >= 80 ? "bg-danger" : (oran >= 50 ? "bg-warning" : "bg-success");
+                                    <tr>
+                                        <td><strong>#@k.KonteynerId</strong></td>
+                                        <td>@k.Bolge.BolgeAdi</td>
+                                        <td>@k.Kapasite L</td>
+                                        <td style="min-width:150px">
+                                            <div class="progress">
+                                                <div class="progress-bar @barClass" role="progressbar"
+                                                     style="width:@(oran)%" aria-valuenow="@oran">
+                                                    %@oran
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                @(k.KordinatX ?? "—"), @(k.KordinatY ?? "—")
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <small>@(k.SonBosaltilmaTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</small>
+                                        </td>
+                                        <td>
+                                            <form asp-action="Delete" method="post" style="display:inline"
+                                                  onsubmit="return confirm('Bu konteyneri silmek istediğinize emin misiniz?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@k.KonteynerId" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-trash3"></i>
+                        <p>Henüz konteyner eklenmemiş.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

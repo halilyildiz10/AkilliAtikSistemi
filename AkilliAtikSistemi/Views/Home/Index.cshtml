@@ -1,0 +1,159 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- İstatistik Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-2 col-lg-4 col-md-4 col-sm-6">
+        <div class="stat-card primary">
+            <div class="stat-icon"><i class="bi bi-geo-alt-fill"></i></div>
+            <div class="stat-value">@ViewBag.BolgeCount</div>
+            <div class="stat-label">Toplam Bölge</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-4 col-sm-6">
+        <div class="stat-card success">
+            <div class="stat-icon"><i class="bi bi-trash3-fill"></i></div>
+            <div class="stat-value">@ViewBag.KonteynerCount</div>
+            <div class="stat-label">Konteyner</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-4 col-sm-6">
+        <div class="stat-card warning">
+            <div class="stat-icon"><i class="bi bi-truck"></i></div>
+            <div class="stat-value">@ViewBag.AracCount</div>
+            <div class="stat-label">Araç</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-4 col-sm-6">
+        <div class="stat-card info">
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-value">@ViewBag.PersonelCount</div>
+            <div class="stat-label">Personel</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-4 col-sm-6">
+        <div class="stat-card danger">
+            <div class="stat-icon"><i class="bi bi-signpost-split-fill"></i></div>
+            <div class="stat-value">@ViewBag.AktifRotaCount</div>
+            <div class="stat-label">Aktif Rota</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-4 col-sm-6">
+        <div class="stat-card success">
+            <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="stat-value">@ViewBag.TamamlananRotaCount</div>
+            <div class="stat-label">Tamamlanan</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Acil Konteynerler -->
+    <div class="col-lg-7">
+        <div class="card-section">
+            <div class="card-section-header">
+                <h5><i class="bi bi-exclamation-triangle-fill text-danger"></i> Acil Toplanacak Konteynerler</h5>
+            </div>
+            <div class="card-section-body">
+                @{
+                    var acilList = ViewBag.AcilKonteynerler as List<Konteynerler>;
+                }
+                @if (acilList != null && acilList.Any())
+                {
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Bölge</th>
+                                <th>Kapasite (L)</th>
+                                <th>Doluluk</th>
+                                <th>Son Boşaltma</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var k in acilList)
+                            {
+                                var oran = k.DolulukOrani ?? 0;
+                                var barClass = oran >= 80 ? "bg-danger" : (oran >= 50 ? "bg-warning" : "bg-success");
+                                <tr>
+                                    <td><strong>#@k.KonteynerId</strong></td>
+                                    <td>@k.Bolge.BolgeAdi</td>
+                                    <td>@k.Kapasite</td>
+                                    <td style="min-width:140px">
+                                        <div class="progress">
+                                            <div class="progress-bar @barClass" style="width:@(oran)%">%@oran</div>
+                                        </div>
+                                    </td>
+                                    <td>@(k.SonBosaltilmaTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-check-circle"></i>
+                        <p>Acil toplanacak konteyner bulunmuyor. Sistem temiz!</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Son Rotalar -->
+    <div class="col-lg-5">
+        <div class="card-section">
+            <div class="card-section-header">
+                <h5><i class="bi bi-clock-history text-primary"></i> Son Rotalar</h5>
+            </div>
+            <div class="card-section-body">
+                @{
+                    var sonRotalar = ViewBag.SonRotalar as List<Rotalar>;
+                }
+                @if (sonRotalar != null && sonRotalar.Any())
+                {
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Araç</th>
+                                <th>Şoför</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in sonRotalar)
+                            {
+                                var badgeClass = r.Durum == "Tamamlandı" ? "badge-tamamlandi" : "badge-planlandi";
+                                <tr>
+                                    <td>@r.Tarih.ToString("dd.MM.yyyy")</td>
+                                    <td>@r.Arac.Plaka</td>
+                                    <td>@r.Personel.Ad @r.Personel.Soyad</td>
+                                    <td><span class="badge-status @badgeClass">@r.Durum</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-signpost-split"></i>
+                        <p>Henüz rota oluşturulmamış.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Sayfanın her 15 saniyede bir otomatik yenilenmesi (simülasyon canlı takibi için)
+        setTimeout(function () {
+            window.location.reload();
+        }, 15000);
+    </script>
+}

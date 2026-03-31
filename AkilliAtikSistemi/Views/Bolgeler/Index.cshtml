@@ -1,0 +1,92 @@
+﻿@model List<Bolgeler>
+@{
+    ViewData["Title"] = "Bölge Yönetimi";
+}
+
+<div class="row g-4">
+    <!-- Ekleme Formu -->
+    <div class="col-lg-4">
+        <div class="card-section">
+            <div class="card-section-header">
+                <h5><i class="bi bi-plus-circle-fill text-primary"></i> Yeni Bölge Ekle</h5>
+            </div>
+            <div class="card-section-body with-padding">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label">Bölge (Mahalle) Adı *</label>
+                        <input type="text" name="BolgeAdi" class="form-control" placeholder="Örn: Çankaya" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Posta Kodu</label>
+                        <input type="text" name="PostaKodu" class="form-control" placeholder="Örn: 06690" maxlength="10" />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-lg me-1"></i> Bölge Ekle
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste -->
+    <div class="col-lg-8">
+        <div class="card-section">
+            <div class="card-section-header">
+                <h5><i class="bi bi-geo-alt-fill text-primary"></i> Kayıtlı Bölgeler</h5>
+                <span class="badge bg-primary rounded-pill">@Model.Count bölge</span>
+            </div>
+            <div class="card-section-body">
+                @if (Model.Any())
+                {
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Bölge Adı</th>
+                                <th>Posta Kodu</th>
+                                <th>Konteyner Sayısı</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var bolge in Model)
+                            {
+                                <tr>
+                                    <td><strong>@bolge.BolgeId</strong></td>
+                                    <td>
+                                        <i class="bi bi-geo-alt text-primary me-1"></i>
+                                        @bolge.BolgeAdi
+                                    </td>
+                                    <td>@(bolge.PostaKodu ?? "—")</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">
+                                            <i class="bi bi-trash3 me-1"></i>@bolge.Konteynerlers.Count
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <form asp-action="Delete" method="post" style="display:inline"
+                                              onsubmit="return confirm('Bu bölgeyi silmek istediğinize emin misiniz?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@bolge.BolgeId" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                <i class="bi bi-trash"></i> Sil
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-geo-alt"></i>
+                        <p>Henüz bölge eklenmemiş. Sol formu kullanarak ilk bölgenizi ekleyin.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

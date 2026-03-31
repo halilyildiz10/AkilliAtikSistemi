@@ -1,0 +1,101 @@
+﻿@model List<Araclar>
+@{
+    ViewData["Title"] = "Araç Yönetimi";
+}
+
+<div class="row g-4">
+    <!-- Ekleme Formu -->
+    <div class="col-lg-4">
+        <div class="card-section">
+            <div class="card-section-header">
+                <h5><i class="bi bi-plus-circle-fill text-warning"></i> Yeni Araç Ekle</h5>
+            </div>
+            <div class="card-section-body with-padding">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label">Plaka *</label>
+                        <input type="text" name="Plaka" class="form-control" placeholder="Örn: 06 ABC 123" maxlength="20" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Taşıma Kapasitesi (kg) *</label>
+                        <input type="number" name="TasimaKapasitesi" class="form-control" placeholder="Örn: 5000" min="1" required />
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-plus-lg me-1"></i> Araç Ekle
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste -->
+    <div class="col-lg-8">
+        <div class="card-section">
+            <div class="card-section-header">
+                <h5><i class="bi bi-truck text-warning"></i> Araç Listesi</h5>
+                <span class="badge bg-warning text-dark rounded-pill">@Model.Count araç</span>
+            </div>
+            <div class="card-section-body">
+                @if (Model.Any())
+                {
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Plaka</th>
+                                <th>Taşıma Kapasitesi</th>
+                                <th>Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var arac in Model)
+                            {
+                                <tr>
+                                    <td><strong>@arac.AracId</strong></td>
+                                    <td>
+                                        <i class="bi bi-truck me-1 text-warning"></i>
+                                        <strong>@arac.Plaka</strong>
+                                    </td>
+                                    <td>@arac.TasimaKapasitesi kg</td>
+                                    <td>
+                                        @if (arac.AktifMi == true)
+                                        {
+                                            <span class="badge-status badge-aktif">
+                                                <i class="bi bi-check-circle me-1"></i>Aktif
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-status badge-pasif">
+                                                <i class="bi bi-x-circle me-1"></i>Pasif
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <form asp-action="Delete" method="post" style="display:inline"
+                                              onsubmit="return confirm('Bu aracı silmek istediğinize emin misiniz?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@arac.AracId" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                <i class="bi bi-trash"></i> Sil
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-truck"></i>
+                        <p>Henüz araç eklenmemiş.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,184 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Şoför Paneli";
+    var rota = ViewBag.AktifRota as Rotalar;
+    var seciliId = ViewBag.SeciliPersonelId as int?;
+}
+
+<!-- Şoför Seçimi -->
+<div class="card-section mb-4">
+    <div class="card-section-header">
+        <h5><i class="bi bi-steering-wheel text-primary"></i> Şoför Seçimi</h5>
+    </div>
+    <div class="card-section-body with-padding">
+        <form method="get" asp-action="Index" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label">Şoför Seçin</label>
+                <select name="personelId" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Şoför Seçin --</option>
+                    @foreach (SelectListItem item in ViewBag.Soforler)
+                    {
+                        <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-1"></i> Rotamı Göster
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (seciliId.HasValue)
+{
+    @if (rota != null)
+    {
+        <!-- Rota Bilgisi -->
+        <div class="card-section mb-4">
+            <div class="card-section-header" style="background:linear-gradient(135deg,#0ea5e9,#6366f1); color:#fff; border-radius:12px 12px 0 0;">
+                <h5 style="color:#fff;">
+                    <i class="bi bi-signpost-split-fill"></i>
+                    Aktif Rota #@rota.RotaId
+                </h5>
+                <span class="badge bg-white text-primary">
+                    <i class="bi bi-calendar-event me-1"></i>@rota.Tarih.ToString("dd.MM.yyyy")
+                </span>
+            </div>
+            <div class="card-section-body with-padding">
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-person-circle text-primary" style="font-size:24px;"></i>
+                            <div>
+                                <small class="text-muted d-block">Şoför</small>
+                                <strong>@rota.Personel.Ad @rota.Personel.Soyad</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-truck text-warning" style="font-size:24px;"></i>
+                            <div>
+                                <small class="text-muted d-block">Araç</small>
+                                <strong>@rota.Arac.Plaka</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-collection text-success" style="font-size:24px;"></i>
+                            <div>
+                                <small class="text-muted d-block">Toplam Durak</small>
+                                <strong>@rota.RotaDetays.Count konteyner</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Konteyner Listesi -->
+        @if (rota.RotaDetays.Any())
+        {
+            <div class="mb-4">
+                @foreach (var detay in rota.RotaDetays.OrderBy(d => d.ToplamaSirasi))
+                {
+                    var bosaltildi = detay.ToplandiMi == true;
+                    var oran = detay.Konteyner.DolulukOrani ?? 0;
+                    var barClass = oran >= 80 ? "bg-danger" : (oran >= 50 ? "bg-warning" : "bg-success");
+
+                    <div class="sofor-card @(bosaltildi ? "bosaltildi" : "")">
+                        <div class="konteyner-info flex-grow-1">
+                            <h6>
+                                <span class="badge bg-light text-dark me-2">@detay.ToplamaSirasi</span>
+                                Konteyner #@detay.KonteynerId
+                                @if (bosaltildi)
+                                {
+                                    <i class="bi bi-check-circle-fill text-success ms-2"></i>
+                                }
+                            </h6>
+                            <small>
+                                <i class="bi bi-geo-alt me-1"></i>@detay.Konteyner.Bolge.BolgeAdi
+                                &nbsp;|&nbsp;
+                                <i class="bi bi-box me-1"></i>@detay.Konteyner.Kapasite L
+                            </small>
+                            <div class="mt-2" style="max-width:200px;">
+                                <div class="progress" style="height:16px;">
+                                    <div class="progress-bar @barClass" style="width:@(oran)%; font-size:10px;">
+                                        %@oran
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            @if (!bosaltildi)
+                            {
+                                <form asp-action="Bosalt" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="rotaDetayId" value="@detay.RotaDetayId" />
+                                    <input type="hidden" name="personelId" value="@seciliId" />
+                                    <button type="submit" class="btn btn-success btn-lg"
+                                            onclick="return confirm('Bu konteyneri boşaltıldı olarak işaretlemek istiyor musunuz?');">
+                                        <i class="bi bi-check2-circle me-1"></i> Boşaltıldı
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="badge-status badge-tamamlandi" style="font-size:14px; padding:8px 16px;">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Boşaltıldı
+                                </span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Rotayı Tamamla -->
+            <form asp-action="Tamamla" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="rotaId" value="@rota.RotaId" />
+                <input type="hidden" name="personelId" value="@seciliId" />
+                <button type="submit" class="btn btn-success w-100 btn-complete-route"
+                        onclick="return confirm('Rotayı tamamlamak istediğinize emin misiniz?');">
+                    <i class="bi bi-flag-fill me-2"></i> ROTAYI TAMAMLA
+                </button>
+            </form>
+        }
+        else
+        {
+            <div class="card-section">
+                <div class="card-section-body">
+                    <div class="empty-state">
+                        <i class="bi bi-collection"></i>
+                        <p>Bu rotaya henüz konteyner atanmamış.</p>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="card-section">
+            <div class="card-section-body">
+                <div class="empty-state">
+                    <i class="bi bi-calendar-x"></i>
+                    <p>Bu şoföre ait "Planlandı" durumunda bir rota bulunamadı.</p>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="card-section">
+        <div class="card-section-body">
+            <div class="empty-state">
+                <i class="bi bi-person-badge"></i>
+                <p>Lütfen yukarıdan bir şoför seçerek rotanızı görüntüleyin.</p>
+            </div>
+        </div>
+    </div>
+}
